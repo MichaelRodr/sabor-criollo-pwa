@@ -1,0 +1,33 @@
+{
+  "name": "Sabor Criollo — Comida e Bebidas Venezuelanas",
+  "short_name": "Sabor Criollo",
+  "description": "Tequeños, cachitos, postres artesanais e bebidas bem geladas com identidade venezuelana. PT / ES / EN.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAFBF2",
+  "theme_color": "#FF9D9D",
+  "lang": "pt-BR",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

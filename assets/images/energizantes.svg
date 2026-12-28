@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Bebidas energizantes geladas">
+  <defs>
+    <linearGradient id="ebg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14233C"/>
+      <stop offset="55%" stop-color="#0D182A"/>
+      <stop offset="100%" stop-color="#2A121C"/>
+    </linearGradient>
+    <linearGradient id="canDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0E1C36"/>
+      <stop offset="30%" stop-color="#254C8F"/>
+      <stop offset="54%" stop-color="#3D71C7"/>
+      <stop offset="100%" stop-color="#0A1426"/>
+    </linearGradient>
+    <linearGradient id="canSilver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6F7885"/>
+      <stop offset="30%" stop-color="#DCE3EB"/>
+      <stop offset="55%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#58616E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#F2B705" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F2B705" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#ebg)"/>
+  <!-- Venezuelan kinetic stripes subtle -->
+  <g opacity="0.09" stroke="#F2B705" stroke-width="2">
+    <line x1="60" y1="0" x2="60" y2="600"/><line x1="84" y1="0" x2="84" y2="600"/>
+    <line x1="108" y1="0" x2="108" y2="600"/><line x1="692" y1="0" x2="692" y2="600"/>
+    <line x1="716" y1="0" x2="716" y2="600"/><line x1="740" y1="0" x2="740" y2="600"/>
+  </g>
+  <circle cx="400" cy="300" r="280" fill="url(#glow)"/>
+  <ellipse cx="400" cy="498" rx="220" ry="30" fill="#000000" opacity="0.48"/>
+  <!-- Slim Energy Can Left (Cobalt & Gold) -->
+  <g transform="translate(244, 128) rotate(-5 70 185)">
+    <rect x="14" y="0" width="112" height="22" rx="10" fill="#C9D2DC"/>
+    <rect x="8" y="16" width="124" height="330" rx="16" fill="url(#canDark)"/>
+    <!-- Kinetic gold lightning slash -->
+    <polygon points="8,146 132,96 132,126 8,176" fill="#F2B705"/>
+    <polygon points="8,184 132,134 132,146 8,196" fill="#D72638"/>
+    <polygon points="62,216 90,216 70,256 90,256 52,312 64,264 46,264" fill="#F2B705"/>
+    <!-- Condensation droplets -->
+    <circle cx="104" cy="64" r="3.5" fill="#FFFFFF" opacity="0.55"/>
+    <circle cx="34" cy="240" r="4" fill="#FFFFFF" opacity="0.42"/>
+    <circle cx="96" cy="298" r="3" fill="#FFFFFF" opacity="0.48"/>
+  </g>
+  <!-- Slim Energy Can Right (Silver & Crimson) -->
+  <g transform="translate(418, 108) rotate(5 74 195)">
+    <rect x="14" y="0" width="120" height="24" rx="11" fill="#E3E8EE"/>
+    <rect x="8" y="16" width="132" height="352" rx="17" fill="url(#canSilver)"/>
+    <polygon points="8,150 140,104 140,148 8,194" fill="#7A1826"/>
+    <polygon points="8,200 140,154 140,168 8,214" fill="#F2B705"/>
+    <text x="74" y="266" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="22" letter-spacing="2" fill="#14233C">BOOST</text>
+    <text x="74" y="286" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="#7A1826">473 ML</text>
+    <circle cx="34" cy="72" r="4" fill="#FFFFFF" opacity="0.8"/>
+    <circle cx="110" cy="316" r="4.5" fill="#FFFFFF" opacity="0.65"/>
+  </g>
+  <!-- Crushed ice foreground -->
+  <g opacity="0.82">
+    <polygon points="184,486 226,456 266,474 252,508 198,510" fill="#B8D8F0"/>
+    <polygon points="248,478 296,448 338,476 322,516 260,512" fill="#E1F0FA"/>
+    <polygon points="348,484 404,458 446,482 432,518 358,516" fill="#CCE4F5"/>
+    <polygon points="442,474 494,452 544,478 526,514 452,512" fill="#E6F4FC"/>
+    <polygon points="528,486 576,460 618,482 596,514 540,512" fill="#B0D2EC"/>
+  </g>
+  <!-- Bright citrus slice -->
+  <g transform="translate(226, 488) rotate(-20)">
+    <circle cx="0" cy="0" r="30" fill="#F29F05"/>
+    <circle cx="0" cy="0" r="24" fill="#FFE066"/>
+    <circle cx="0" cy="0" r="4" fill="#FFF7D6"/>
+  </g>
+</svg>

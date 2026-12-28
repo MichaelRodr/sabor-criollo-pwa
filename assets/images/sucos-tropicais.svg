@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Sucos tropicais naturais">
+  <defs>
+    <linearGradient id="jbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF2E4"/>
+      <stop offset="100%" stop-color="#EAD8C0"/>
+    </linearGradient>
+    <linearGradient id="parchita" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFCF33"/>
+      <stop offset="100%" stop-color="#E58B00"/>
+    </linearGradient>
+    <linearGradient id="guayaba" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F77F8B"/>
+      <stop offset="100%" stop-color="#C83E53"/>
+    </linearGradient>
+    <linearGradient id="mango" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFB32E"/>
+      <stop offset="100%" stop-color="#D96B00"/>
+    </linearGradient>
+    <linearGradient id="glassReflect" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#jbg)"/>
+  <circle cx="680" cy="110" r="160" fill="#F2B705" opacity="0.14"/>
+  <rect x="0" y="452" width="800" height="148" fill="#DFC9AF"/>
+  <line x1="0" y1="452" x2="800" y2="452" stroke="#CBB192" stroke-width="2"/>
+  <!-- Shadows -->
+  <ellipse cx="225" cy="488" rx="72" ry="16" fill="#4A2D18" opacity="0.18"/>
+  <ellipse cx="400" cy="498" rx="82" ry="18" fill="#4A2D18" opacity="0.22"/>
+  <ellipse cx="575" cy="488" rx="72" ry="16" fill="#4A2D18" opacity="0.18"/>
+  <!-- Left glass: Guayaba -->
+  <g transform="translate(160, 190)">
+    <polygon points="8,0 122,0 110,296 20,296" fill="#FFFFFF" opacity="0.38" stroke="#FFFFFF" stroke-width="2"/>
+    <polygon points="13,52 117,52 107,282 23,282" fill="url(#guayaba)"/>
+    <ellipse cx="65" cy="52" rx="52" ry="9" fill="#FCA4AD"/>
+    <rect x="34" y="64" width="26" height="24" rx="5" fill="#FFFFFF" opacity="0.38" transform="rotate(-12 47 76)"/>
+    <rect x="68" y="80" width="24" height="24" rx="5" fill="#FFFFFF" opacity="0.32" transform="rotate(14 80 92)"/>
+    <polygon points="14,0 38,0 34,292 22,292" fill="url(#glassReflect)"/>
+    <rect x="86" y="-58" width="10" height="260" rx="5" fill="#133C7A" transform="rotate(10 91 72)"/>
+  </g>
+  <!-- Right glass: Mango -->
+  <g transform="translate(510, 190)">
+    <polygon points="8,0 122,0 110,296 20,296" fill="#FFFFFF" opacity="0.38" stroke="#FFFFFF" stroke-width="2"/>
+    <polygon points="13,58 117,58 107,282 23,282" fill="url(#mango)"/>
+    <ellipse cx="65" cy="58" rx="52" ry="9" fill="#FFD166"/>
+    <rect x="42" y="72" width="26" height="24" rx="5" fill="#FFFFFF" opacity="0.38" transform="rotate(10 55 84)"/>
+    <polygon points="14,0 38,0 34,292 22,292" fill="url(#glassReflect)"/>
+    <!-- Mint leaves -->
+    <ellipse cx="26" cy="48" rx="18" ry="8" fill="#2F7D32" transform="rotate(-35 26 48)"/>
+    <ellipse cx="46" cy="44" rx="16" ry="7" fill="#43A047" transform="rotate(20 46 44)"/>
+  </g>
+  <!-- Center glass: Parchita / Passion Fruit -->
+  <g transform="translate(324, 146)">
+    <!-- Half passion fruit wheel garnish -->
+    <circle cx="128" cy="18" r="32" fill="#7A1826"/>
+    <circle cx="128" cy="18" r="26" fill="#FFCA28"/>
+    <circle cx="121" cy="14" r="3" fill="#3B2314"/>
+    <circle cx="132" cy="24" r="3" fill="#3B2314"/>
+    <circle cx="136" cy="12" r="2.5" fill="#3B2314"/>
+    <circle cx="118" cy="26" r="2.5" fill="#3B2314"/>
+    <polygon points="8,0 144,0 128,348 24,348" fill="#FFFFFF" opacity="0.42" stroke="#FFFFFF" stroke-width="2.5"/>
+    <polygon points="14,58 138,58 124,332 28,332" fill="url(#parchita)"/>
+    <ellipse cx="76" cy="58" rx="62" ry="10" fill="#FFE066"/>
+    <!-- Passion fruit seeds floating -->
+    <ellipse cx="52" cy="70" rx="3.5" ry="2.2" fill="#3B2314" opacity="0.72"/>
+    <ellipse cx="88" cy="84" rx="3" ry="2" fill="#3B2314" opacity="0.65"/>
+    <ellipse cx="72" cy="112" rx="3" ry="2" fill="#3B2314" opacity="0.58"/>
+    <rect x="34" y="76" width="32" height="28" rx="6" fill="#FFFFFF" opacity="0.42" transform="rotate(-10 50 90)"/>
+    <rect x="82" y="92" width="28" height="26" rx="6" fill="#FFFFFF" opacity="0.34" transform="rotate(14 96 105)"/>
+    <polygon points="16,0 44,0 38,342 25,342" fill="url(#glassReflect)"/>
+    <rect x="52" y="-66" width="12" height="280" rx="6" fill="#7A1826" transform="rotate(-8 58 74)"/>
+  </g>
+</svg>
