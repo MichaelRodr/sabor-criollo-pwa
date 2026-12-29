@@ -541,6 +541,10 @@
                 <span class="material-symbols-outlined">group</span>
                 <span data-i18n="adminTabUsers">Usuários</span>
               </button>
+              <button type="button" class="admin-tab" data-admin-tab="stock" role="tab">
+                <span class="material-symbols-outlined">inventory_2</span>
+                <span data-i18n="adminTabStock">Estoque</span>
+              </button>
               <button type="button" class="admin-tab" data-admin-tab="orders" role="tab">
                 <span class="material-symbols-outlined">receipt_long</span>
                 <span data-i18n="adminTabOrders">Pedidos</span>
@@ -614,6 +618,7 @@
         <div class="modal-cat" id="modalCategory"></div>
         <h2 class="modal-title" id="modalTitle"></h2>
         <div class="modal-price" id="modalPrice"></div>
+        <div class="modal-stock-meta" id="modalStockMeta"></div>
         <p class="modal-desc" id="modalDesc"></p>
 
         <div>
@@ -884,6 +889,152 @@
         <textarea class="m3-textarea" id="auNotes" style="min-height:76px;"></textarea>
       </div>
       <button type="submit" class="btn btn-primary btn-full btn-lg" id="adminUserSaveBtn" data-i18n="adminUserSave">Salvar usuário</button>
+    </form>
+  </div>
+
+  <!-- Admin Stock Product Create/Edit Modal -->
+  <div class="auth-modal stock-modal" id="stockProductModal" role="dialog" aria-modal="true" aria-labelledby="stockProductModalTitle">
+    <button class="modal-close" id="closeStockModalBtn" type="button" aria-label="Fechar">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+    <h2 class="auth-heading" id="stockProductModalTitle" data-i18n="stockModalCreate">Novo produto no estoque</h2>
+    <div class="auth-error" id="stockErrorBox" role="alert"></div>
+
+    <form id="stockProductForm" novalidate style="margin-top:12px;">
+      <input type="hidden" id="spId" />
+
+      <div class="stock-img-editor">
+        <div class="stock-img-preview-wrap">
+          <img id="spImagePreview" src="./assets/images/tequenos.jpg" alt="Preview" />
+        </div>
+        <div class="stock-img-fields">
+          <div class="form-group">
+            <label class="form-label" for="spImagePreset" data-i18n="stockFieldImagePreset">Escolher foto do catálogo</label>
+            <select class="m3-select" id="spImagePreset"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="spImageUrl" data-i18n="stockFieldImageUrl">Ou URL / Data URL da foto</label>
+            <input class="m3-input" id="spImageUrl" type="text" placeholder="https://... ou ./assets/images/..." />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="spImageFile" data-i18n="stockFieldImageUpload">Enviar foto do dispositivo</label>
+            <input class="m3-input" id="spImageFile" type="file" accept="image/*" style="padding:8px 10px;font-size:0.82rem;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="spName" data-i18n="stockFieldName">Nome do produto (PT)</label>
+          <input class="m3-input" id="spName" type="text" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="spClass" data-i18n="stockFieldClass">Classificação</label>
+          <input class="m3-input" id="spClass" type="text" placeholder="Clássico, Premium, Festa..." />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="spNameEs" data-i18n="stockFieldNameEs">Nome em Espanhol (opcional)</label>
+          <input class="m3-input" id="spNameEs" type="text" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="spNameEn" data-i18n="stockFieldNameEn">Nome em Inglês (opcional)</label>
+          <input class="m3-input" id="spNameEn" type="text" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="spCategory" data-i18n="stockFieldCategory">Categoria do cardápio</label>
+          <select class="m3-select" id="spCategory">
+            <option value="savory" data-i18n="filterSavory">Salgados</option>
+            <option value="desserts" data-i18n="filterDesserts">Postres</option>
+            <option value="cans" data-i18n="filterCans">Refri Lata</option>
+            <option value="liters" data-i18n="filterLiters">Refri Litro</option>
+            <option value="juices" data-i18n="filterJuices">Sucos</option>
+            <option value="energy" data-i18n="filterEnergy">Energizantes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="spUnit" data-i18n="stockFieldUnit">Porção / Unidade</label>
+          <input class="m3-input" id="spUnit" type="text" placeholder="6 unidades, 500 ml..." />
+        </div>
+      </div>
+
+      <div class="stock-three-col">
+        <div class="form-group">
+          <label class="form-label" for="spPrice" data-i18n="stockFieldPrice">Preço unitário (R$)</label>
+          <input class="m3-input" id="spPrice" type="number" step="0.01" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="spQty" data-i18n="stockFieldQty">Quantidade em estoque</label>
+          <input class="m3-input" id="spQty" type="number" step="1" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="spMin" data-i18n="stockFieldMin">Estoque mínimo (alerta)</label>
+          <input class="m3-input" id="spMin" type="number" step="1" min="0" />
+        </div>
+      </div>
+
+      <div class="stock-value-preview">
+        <span data-i18n="stockFieldValuePreview">Valor de estoque calculado:</span>
+        <strong id="spValuePreview">R$ 0,00</strong>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="spShortDesc" data-i18n="stockFieldShortDesc">Resumo do card</label>
+        <input class="m3-input" id="spShortDesc" type="text" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="spFullDesc" data-i18n="stockFieldFullDesc">Descrição detalhada (popup)</label>
+        <textarea class="m3-textarea" id="spFullDesc" style="min-height:76px;"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="spTags" data-i18n="stockFieldTags">Ingredientes / tags (vírgula)</label>
+          <input class="m3-input" id="spTags" type="text" placeholder="Queijo branco, Artesanal..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="spBadge" data-i18n="stockFieldBadge">Selo no card (opcional)</label>
+          <input class="m3-input" id="spBadge" type="text" placeholder="Novo, Promoção..." />
+        </div>
+      </div>
+
+      <label class="stock-checkbox-row">
+        <input type="checkbox" id="spFeatured" />
+        <span data-i18n="stockFieldFeatured">Exibir em Destaques na página inicial</span>
+      </label>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label class="form-label" for="spReason" data-i18n="stockFieldReason">Motivo da alteração (registrado no log)</label>
+        <input class="m3-input" id="spReason" type="text" placeholder="Ex.: Reposição de fornecedor, reajuste de preço..." />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg" data-i18n="stockSaveBtn">Salvar produto no estoque</button>
+    </form>
+  </div>
+
+  <!-- Admin Quick Stock Adjustment Modal -->
+  <div class="auth-modal" id="stockAdjustModal" role="dialog" aria-modal="true" aria-labelledby="stockAdjustTitle">
+    <button class="modal-close" id="closeAdjustModalBtn" type="button" aria-label="Fechar">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+    <h2 class="auth-heading" id="stockAdjustTitle" data-i18n="stockAdjustTitle">Ajuste rápido de estoque</h2>
+    <p class="auth-sub" id="adjustProductName"></p>
+    <form id="stockAdjustForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="adjustDelta" data-i18n="stockAdjustDelta">Quantidade (+ entrada / − saída)</label>
+        <input class="m3-input" id="adjustDelta" type="number" step="1" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="adjustReason" data-i18n="stockAdjustReason">Motivo do ajuste</label>
+        <input class="m3-input" id="adjustReason" type="text" placeholder="Ex.: Reposição semanal, perda..." />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" data-i18n="stockAdjustConfirm">Registrar ajuste</button>
     </form>
   </div>
 

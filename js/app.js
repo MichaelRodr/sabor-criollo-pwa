@@ -1,5 +1,5 @@
 import { TRANSLATIONS } from './i18n.js';
-import { PRODUCTS } from './products.js';
+import { getStockProducts, getStockProductById, decrementStockForOrder } from './stock-store.js';
 import { createAuthController } from './auth-ui.js';
 import { recordOrder, getCurrentUser } from './auth-store.js';
 
@@ -59,9 +59,10 @@ function t(key) {
   return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.pt[key] || key;
 }
 
+const BRL_FORMATTER = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
 function formatPrice(value) {
-  const num = Number(value) || 0;
-  return `R$ ${num.toFixed(2).replace('.', ',')}`;
+  return BRL_FORMATTER.format(Number(value) || 0);
 }
 
 function getCategoryLabel(catId) {
@@ -70,7 +71,7 @@ function getCategoryLabel(catId) {
 }
 
 function getProductById(id) {
-  return PRODUCTS.find((p) => p.id === id);
+  return getStockProductById(id);
 }
 
 /* ============================================================
@@ -91,6 +92,7 @@ const els = {
   modalCategory: document.getElementById('modalCategory'),
   modalTitle: document.getElementById('modalTitle'),
   modalPrice: document.getElementById('modalPrice'),
+  modalStockMeta: document.getElementById('modalStockMeta'),
   modalDesc: document.getElementById('modalDesc'),
   modalVariants: document.getElementById('modalVariants'),
   modalTags: document.getElementById('modalTags'),
@@ -207,32 +209,44 @@ function createProductCard(product) {
   card.className = 'product-card';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', `${product.name[state.lang]} — ${t('detailsHint')}`);
+  card.setAttribute('aria-label', `${product.name[state.lang] || product.name.pt} — ${t('detailsHint')}`);
 
-  const badgeHtml = product.badge
-    ? `<span class="card-badge ${product.badge.key || ''}">${product.badge[state.lang]}</span>`
-    : '';
+  const qty = Math.max(0, Number(product.stockQty ?? 10));
+  const min = Math.max(0, Number(product.minStock ?? 5));
+  const isOut = qty === 0;
+  const isLow = qty > 0 && qty <= min;
+
+  let badgeHtml = '';
+  if (isOut) {
+    badgeHtml = `<span class="card-badge out">${t('stockStatusOut')}</span>`;
+  } else if (isLow) {
+    badgeHtml = `<span class="card-badge low">${t('popupLowStock')} (${qty})</span>`;
+  } else if (product.badge) {
+    badgeHtml = `<span class="card-badge ${product.badge.key || ''}">${product.badge[state.lang] || product.badge.pt}</span>`;
+  }
+
+  const classLabel = product.classification ? ` • ${product.classification}` : '';
 
   card.innerHTML = `
     <div class="card-media">
-      <img src="${product.image}" alt="${product.name[state.lang]}" loading="lazy" />
+      <img src="${product.image}" alt="${product.name[state.lang] || product.name.pt}" loading="lazy" />
       ${badgeHtml}
     </div>
     <div class="card-body">
       <div class="card-meta-row">
-        <span>${getCategoryLabel(product.category)}</span>
-        <span>${product.unit[state.lang]}</span>
+        <span>${getCategoryLabel(product.category)}${classLabel}</span>
+        <span>${product.unit?.[state.lang] || product.unit?.pt || ''}</span>
       </div>
-      <h3 class="card-title">${product.name[state.lang]}</h3>
-      <p class="card-desc">${product.shortDesc[state.lang]}</p>
+      <h3 class="card-title">${product.name[state.lang] || product.name.pt}</h3>
+      <p class="card-desc">${product.shortDesc?.[state.lang] || product.shortDesc?.pt || ''}</p>
       <div class="card-footer">
         <div class="price-block">
           <span class="price-label">${t('fromLabel')}</span>
           <span class="price-value">${formatPrice(product.price)}</span>
         </div>
-        <button type="button" class="quick-add-btn" data-quick-add="${product.id}">
-          <span class="material-symbols-outlined">add</span>
-          <span>${t('quickAdd')}</span>
+        <button type="button" class="quick-add-btn" data-quick-add="${product.id}" ${isOut ? 'disabled' : ''}>
+          <span class="material-symbols-outlined">${isOut ? 'block' : 'add'}</span>
+          <span>${isOut ? t('stockStatusOut') : t('quickAdd')}</span>
         </button>
       </div>
     </div>
@@ -242,6 +256,7 @@ function createProductCard(product) {
     const quickBtn = e.target.closest('[data-quick-add]');
     if (quickBtn) {
       e.stopPropagation();
+      if (isOut) return;
       const firstOption = product.options[0];
       addToCart(product.id, firstOption.id, 1);
       return;
@@ -261,7 +276,7 @@ function createProductCard(product) {
 
 function renderFeatured() {
   els.featuredGrid.innerHTML = '';
-  PRODUCTS.filter((p) => p.featured)
+  getStockProducts().filter((p) => p.featured)
     .slice(0, 6)
     .forEach((product) => els.featuredGrid.appendChild(createProductCard(product)));
 }
@@ -289,14 +304,15 @@ function renderFilterChips() {
 
 function renderCatalog() {
   const q = state.search.trim().toLowerCase();
-  const filtered = PRODUCTS.filter((p) => {
+  const filtered = getStockProducts().filter((p) => {
     const matchesCat = state.category === 'all' || p.category === state.category;
     if (!matchesCat) return false;
     if (!q) return true;
     const haystack = [
       p.name.pt, p.name.es, p.name.en,
-      p.shortDesc.pt, p.shortDesc.es, p.shortDesc.en,
-      ...p.tags.pt, ...p.tags.es, ...p.tags.en
+      p.classification || '',
+      p.shortDesc?.pt || '', p.shortDesc?.es || '', p.shortDesc?.en || '',
+      ...(p.tags?.pt || []), ...(p.tags?.es || []), ...(p.tags?.en || [])
     ].join(' ').toLowerCase();
     return haystack.includes(q);
   });
@@ -349,16 +365,39 @@ function renderProductModal() {
 
   const opt = p.options.find((o) => o.id === state.activeOptionId) || p.options[0];
   const unitPrice = p.price + opt.delta;
+  const qtyAvailable = Math.max(0, Number(p.stockQty ?? 10));
+  const minStock = Math.max(0, Number(p.minStock ?? 5));
+  const isOut = qtyAvailable === 0;
+  const isLow = qtyAvailable > 0 && qtyAvailable <= minStock;
+
+  if (qtyAvailable > 0 && state.modalQty > qtyAvailable) {
+    state.modalQty = qtyAvailable;
+  }
   const total = unitPrice * state.modalQty;
 
   els.modalImage.src = p.image;
-  els.modalImage.alt = p.name[state.lang];
-  els.modalCategory.textContent = `${getCategoryLabel(p.category)} • ${opt.label[state.lang]}`;
-  els.modalTitle.textContent = p.name[state.lang];
+  els.modalImage.alt = p.name[state.lang] || p.name.pt;
+  els.modalCategory.textContent = `${getCategoryLabel(p.category)} • ${opt.label[state.lang] || opt.label.pt}`;
+  els.modalTitle.textContent = p.name[state.lang] || p.name.pt;
   els.modalPrice.textContent = formatPrice(unitPrice);
-  els.modalDesc.textContent = p.fullDesc[state.lang];
-  els.modalQtyVal.textContent = String(state.modalQty);
-  els.modalAddBtnLabel.textContent = `${t('modalAddToCart')} • ${formatPrice(total)}`;
+
+  const stockCls = isOut ? 'blocked' : (isLow ? 'email' : 'active');
+  const stockTxt = isOut
+    ? t('popupOutOfStock')
+    : `${t('popupStockLabel')} ${qtyAvailable} un.${isLow ? ` (${t('popupLowStock')})` : ''}`;
+  const classTxt = p.classification
+    ? `<span class="detail-tag">${t('popupClassLabel')}: <strong>${p.classification}</strong></span>`
+    : '';
+  els.modalStockMeta.innerHTML = `${classTxt}<span class="status-pill ${stockCls}">${stockTxt}</span>`;
+
+  els.modalDesc.textContent = p.fullDesc?.[state.lang] || p.fullDesc?.pt || '';
+  els.modalQtyVal.textContent = String(isOut ? 0 : state.modalQty);
+
+  const modalAddBtn = document.getElementById('modalAddBtn');
+  modalAddBtn.disabled = isOut;
+  els.modalAddBtnLabel.textContent = isOut
+    ? t('stockStatusOut')
+    : `${t('modalAddToCart')} • ${formatPrice(total)}`;
 
   els.modalVariants.innerHTML = '';
   p.options.forEach((option) => {
@@ -366,7 +405,7 @@ function renderProductModal() {
     btn.type = 'button';
     btn.className = `variant-chip ${option.id === state.activeOptionId ? 'active' : ''}`;
     const optPrice = p.price + option.delta;
-    btn.textContent = `${option.label[state.lang]} (${formatPrice(optPrice)})`;
+    btn.textContent = `${option.label[state.lang] || option.label.pt} (${formatPrice(optPrice)})`;
     btn.addEventListener('click', () => {
       state.activeOptionId = option.id;
       renderProductModal();
@@ -374,8 +413,10 @@ function renderProductModal() {
     els.modalVariants.appendChild(btn);
   });
 
+  const tags = p.tags?.[state.lang] || p.tags?.pt || [];
   els.modalTags.innerHTML = '';
-  p.tags[state.lang].forEach((tag) => {
+  els.modalTags.parentElement.style.display = tags.length > 0 ? 'block' : 'none';
+  tags.forEach((tag) => {
     const span = document.createElement('span');
     span.className = 'detail-tag';
     span.textContent = tag;
@@ -618,6 +659,10 @@ function completeDemoOrder() {
     status: 'received'
   });
 
+  decrementStockForOrder(state.cart, code, curUser);
+  renderFeatured();
+  renderCatalog();
+
   els.orderCodeVal.textContent = code;
   closeCartDrawer(false);
   clearCart();
@@ -706,11 +751,14 @@ function bindEvents() {
     renderProductModal();
   });
   document.getElementById('modalQtyPlus').addEventListener('click', () => {
-    state.modalQty = Math.min(20, state.modalQty + 1);
+    const maxAvail = state.activeProduct ? Math.max(0, Number(state.activeProduct.stockQty ?? 20)) : 20;
+    const cap = Math.min(20, maxAvail || 1);
+    state.modalQty = Math.min(cap, state.modalQty + 1);
     renderProductModal();
   });
   document.getElementById('modalAddBtn').addEventListener('click', () => {
     if (!state.activeProduct) return;
+    if (Number(state.activeProduct.stockQty ?? 10) <= 0) return;
     addToCart(state.activeProduct.id, state.activeOptionId, state.modalQty);
     closeProductModal();
   });
@@ -824,7 +872,12 @@ async function init() {
     formatPrice,
     openSnackbar,
     navigateTo,
-    scrim: els.scrim
+    scrim: els.scrim,
+    onCatalogChanged: () => {
+      renderFeatured();
+      renderCatalog();
+    },
+    openProductPopup: (id) => openProductModal(id)
   });
   await authCtrl.init();
 

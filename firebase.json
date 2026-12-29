@@ -4,6 +4,11 @@
     "ignore": [
       "firebase.json",
       "**/.*",
+      "**/.*/**",
+      ".git",
+      ".git/**",
+      ".gitignore",
+      ".firebaserc",
       "**/node_modules/**",
       "README.md",
       "docs/**"

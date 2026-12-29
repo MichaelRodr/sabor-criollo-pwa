@@ -26,6 +26,9 @@ import {
   signOutLiveFirebase
 } from './firebase-config.js';
 
+import { createStockController } from './stock-ui.js';
+import { ensureStockSeeded, getStockSummary } from './stock-store.js';
+
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -53,7 +56,18 @@ function relativeTime(iso, lang) {
 }
 
 export function createAuthController(deps) {
-  const { t, getLang, formatPrice, openSnackbar, navigateTo, scrim } = deps;
+  const { t, getLang, formatPrice, openSnackbar, navigateTo, scrim, onCatalogChanged, openProductPopup } = deps;
+
+  const stockCtrl = createStockController({
+    t,
+    getLang,
+    formatPrice,
+    openSnackbar,
+    getCurrentUser,
+    onCatalogChanged: () => { if (onCatalogChanged) onCatalogChanged(); },
+    openProductPopup: (id) => { if (openProductPopup) openProductPopup(id); },
+    scrim
+  });
 
   const uiState = {
     authTab: 'login',
@@ -395,6 +409,7 @@ export function createAuthController(deps) {
 
     if (uiState.adminTab === 'overview') renderAdminOverview();
     else if (uiState.adminTab === 'users') renderAdminUsers();
+    else if (uiState.adminTab === 'stock') stockCtrl.renderStockTab(els.adminTabContent);
     else if (uiState.adminTab === 'orders') renderAdminOrders();
     else renderAdminIntegrations();
   }
@@ -1006,7 +1021,11 @@ export function createAuthController(deps) {
   return {
     async init() {
       await ensureAuthSeeded();
+      ensureStockSeeded();
       bindAuthEvents();
+      stockCtrl.bindStockModalEvents(() => {
+        if (document.getElementById('view-admin').classList.contains('active')) renderAdminView();
+      });
       updateHeaderUI();
     },
     refreshLanguage() {

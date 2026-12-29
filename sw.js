@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sabor-criollo-v6';
+const CACHE_NAME = 'sabor-criollo-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,11 @@ const CORE_ASSETS = [
   './css/auth-admin.css',
   './js/i18n.js',
   './js/auth-i18n.js',
+  './js/stock-i18n.js',
   './js/firebase-config.js',
   './js/auth-store.js',
+  './js/stock-store.js',
+  './js/stock-ui.js',
   './js/auth-ui.js',
   './js/products.js',
   './js/app.js',

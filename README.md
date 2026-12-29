@@ -30,6 +30,7 @@ Progressive Web App (PWA) responsiva para venda de comidas e bebidas com identid
   - **Painel do Administrador** (protegido por perfil `admin`):
     - **Visão geral**: KPIs de usuários, ativos, admins, pedidos/receita, gráficos de barras e log de atividade recente.
     - **Usuários**: busca, filtros por perfil/status, criação, edição, promoção/rebaixamento (`Admin` ↔ `Cliente`), bloqueio/ativação, exclusão (com proteção da própria conta) e exportação **CSV**.
+    - **Estoque**: cadastro/edição de produtos sincronizados com os cards do catálogo e o popup de detalhes (foto, nome, classificação, preço unitário, quantidade/mínimo e valor de estoque), controles rápidos `−1`/`+1`, ajustes com motivo, upload de foto comprimida, alertas de estoque baixo/esgotado, **log de auditoria completo** (usuário, e-mail, perfil, data, hora e motivo) e exportação **CSV** do estoque e do log.
     - **Pedidos**: tabela de pedidos com atualização de status (`Recebido`, `Em preparo`, `Em entrega`, `Entregue`, `Cancelado`).
     - **Google / Firebase**: formulário para conectar um projeto Firebase real e alternar entre modo local e OAuth Google real.
 
@@ -57,15 +58,19 @@ sabor-criollo/
 ├── index.html                  # Shell principal da PWA (views, modais, drawer e snackbar)
 ├── manifest.webmanifest        # Configuração instalável da PWA
 ├── sw.js                       # Service Worker (network-first p/ código, cache-first p/ mídia)
+├── firebase.json               # Configuração de deploy no Firebase Hosting (ignora .git e docs)
 ├── .gitignore                  # Exclusão de segredos, logs, build e arquivos locais
 ├── README.md                   # Documentação principal
 ├── css/
 │   ├── styles.css              # Design system Material Design 3 + layout responsivo
-│   └── auth-admin.css          # Estilos de login, Google picker, perfil e dashboard admin
+│   └── auth-admin.css          # Estilos de login, Google picker, perfil, estoque e dashboard
 ├── js/
 │   ├── i18n.js                 # Traduções principais (PT / ES / EN)
 │   ├── auth-i18n.js            # Traduções de auth, conta e painel admin (PT / ES / EN)
-│   ├── products.js             # Catálogo de 12 produtos e variações multilíngues
+│   ├── stock-i18n.js           # Traduções do módulo de estoque e auditoria (PT / ES / EN)
+│   ├── products.js             # Catálogo inicial (seed) de 12 produtos e variações
+│   ├── stock-store.js          # Store de estoque (admin-only), valor total e log de auditoria
+│   ├── stock-ui.js             # Cards de estoque, modais, preview e tabela de auditoria
 │   ├── firebase-config.js      # Adaptador opcional para Firebase Auth (Google OAuth real)
 │   ├── auth-store.js           # Store local de usuários, pedidos, hash e auditoria
 │   ├── auth-ui.js              # Controladores de autenticação, perfil e dashboard admin

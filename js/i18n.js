@@ -1,4 +1,5 @@
 import { AUTH_TRANSLATIONS } from './auth-i18n.js';
+import { STOCK_TRANSLATIONS } from './stock-i18n.js';
 
 export const TRANSLATIONS = {
   pt: {
@@ -497,6 +498,6 @@ export const TRANSLATIONS = {
   }
 };
 
-Object.assign(TRANSLATIONS.pt, AUTH_TRANSLATIONS.pt);
-Object.assign(TRANSLATIONS.es, AUTH_TRANSLATIONS.es);
-Object.assign(TRANSLATIONS.en, AUTH_TRANSLATIONS.en);
+Object.assign(TRANSLATIONS.pt, AUTH_TRANSLATIONS.pt, STOCK_TRANSLATIONS.pt);
+Object.assign(TRANSLATIONS.es, AUTH_TRANSLATIONS.es, STOCK_TRANSLATIONS.es);
+Object.assign(TRANSLATIONS.en, AUTH_TRANSLATIONS.en, STOCK_TRANSLATIONS.en);
