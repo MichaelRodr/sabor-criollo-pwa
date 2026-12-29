@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sabor-criollo-v9';
+const CACHE_NAME = 'sabor-criollo-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
   './css/auth-admin.css',
+  './js/sanitize.js',
   './js/i18n.js',
   './js/auth-i18n.js',
   './js/stock-i18n.js',
@@ -51,12 +52,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  const isSameOrigin = url.origin === self.location.origin;
+  if (url.origin !== self.location.origin) return;
+
   const isCodeOrDoc =
     request.mode === 'navigate' ||
     /\.(html|js|css|webmanifest)$/i.test(url.pathname);
 
-  if (isSameOrigin && isCodeOrDoc) {
+  if (isCodeOrDoc) {
     // Network-first so upgrades never render stale HTML with mismatched JS/i18n keys
     event.respondWith(
       fetch(request)

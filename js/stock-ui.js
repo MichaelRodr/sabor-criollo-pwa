@@ -10,15 +10,7 @@ import {
   exportStockCsv,
   exportStockLogsCsv
 } from './stock-store.js';
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+import { escapeHtml, sanitizeImageUrl } from './sanitize.js';
 
 function formatDateTime(iso, lang) {
   if (!iso) return '—';
@@ -165,8 +157,8 @@ export function createStockController(deps) {
       els.spPrice.value = Number(product.price).toFixed(2);
       els.spQty.value = product.stockQty ?? 0;
       els.spMin.value = product.minStock ?? 5;
-      els.spImageUrl.value = product.image || IMAGE_PRESETS[0].path;
-      els.spImagePreview.src = product.image || IMAGE_PRESETS[0].path;
+      els.spImageUrl.value = sanitizeImageUrl(product.image, IMAGE_PRESETS[0].path);
+      els.spImagePreview.src = sanitizeImageUrl(product.image, IMAGE_PRESETS[0].path);
       if (IMAGE_PRESETS.some((x) => x.path === product.image)) {
         els.spImagePreset.value = product.image;
       }
@@ -285,7 +277,7 @@ export function createStockController(deps) {
           return `
             <article class="stock-card ${statusCls}">
               <div class="stock-card-media" data-stock-preview="${escapeHtml(p.id)}" role="button" tabindex="0" title="${escapeHtml(t('detailsHint'))}">
-                <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name[lang] || p.name.pt)}" loading="lazy" />
+                <img src="${escapeHtml(sanitizeImageUrl(p.image))}" alt="${escapeHtml(p.name[lang] || p.name.pt)}" loading="lazy" />
                 <span class="stock-status-badge ${statusCls}">${statusText}</span>
                 <span class="stock-class-badge">${escapeHtml(p.classification || 'Padrão')}</span>
               </div>
@@ -559,7 +551,7 @@ export function createStockController(deps) {
 
     els.spImageUrl.addEventListener('input', () => {
       if (els.spImageUrl.value.trim()) {
-        els.spImagePreview.src = els.spImageUrl.value.trim();
+        els.spImagePreview.src = sanitizeImageUrl(els.spImageUrl.value.trim(), IMAGE_PRESETS[0].path);
       }
     });
 
