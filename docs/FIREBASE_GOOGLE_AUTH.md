@@ -50,4 +50,4 @@ export const DEFAULT_FIREBASE_CONFIG = {
 Para persistência multi-dispositivo e segurança real do papel **Admin**:
 - Armazene perfis e pedidos no **Cloud Firestore**.
 - Atribua o papel `admin` por meio de **Firebase Custom Claims** (via Admin SDK/Cloud Functions), nunca permitindo que o próprio usuário altere `role` pelo cliente.
-- Proteja as coleções com **Firestore Security Rules** verificando `request.auth != null` e `request.auth.token.admin == true` para rotas administrativas.
+- Proteja as coleções com **Firestore Security Rules** verificando `request.auth != null` e `request.auth.token.role == 'admin'` para rotas administrativas (mantendo o mesmo esquema de Custom Claim multi-perfil `admin` / `staff` / `client` definido em `docs/PROPOSTA_BANCO_FIREBASE.md`).

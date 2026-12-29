@@ -457,21 +457,46 @@ function touchCartActivity() {
   hideReminderBanner();
 }
 
+function getProductCartQty(productId) {
+  return state.cart
+    .filter((i) => i.productId === productId)
+    .reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+}
+
 function addToCart(productId, optionId, qty = 1) {
   const product = getProductById(productId);
   if (!product) return;
 
+  const maxAvail = Math.max(0, Number(product.stockQty ?? 10));
+  const currentInCart = getProductCartQty(productId);
+  const remaining = maxAvail - currentInCart;
+
+  if (maxAvail === 0) {
+    openSnackbar(t('popupOutOfStock'));
+    return;
+  }
+  if (remaining <= 0) {
+    openSnackbar(`${t('cartStockLimitToast')} (${maxAvail} un.)`);
+    return;
+  }
+
+  const addQty = Math.min(Math.max(1, Number(qty) || 1), remaining);
   const existing = state.cart.find((i) => i.productId === productId && i.optionId === optionId);
   if (existing) {
-    existing.qty += qty;
+    existing.qty += addQty;
   } else {
-    state.cart.push({ productId, optionId, qty });
+    state.cart.push({ productId, optionId, qty: addQty });
   }
 
   saveCart();
   touchCartActivity();
   renderCart();
   bumpCartBadges();
+
+  if (addQty < qty) {
+    openSnackbar(`${t('cartStockLimitToast')} (${maxAvail} un.)`, t('viewCartAction'), () => openCartDrawer());
+    return;
+  }
 
   openSnackbar(
     `${product.name[state.lang]} ${t('addedToast')}`,
@@ -483,6 +508,17 @@ function addToCart(productId, optionId, qty = 1) {
 function updateCartItemQty(index, delta) {
   const item = state.cart[index];
   if (!item) return;
+
+  if (delta > 0) {
+    const product = getProductById(item.productId);
+    const maxAvail = product ? Math.max(0, Number(product.stockQty ?? 10)) : Infinity;
+    const currentInCart = getProductCartQty(item.productId);
+    if (currentInCart + delta > maxAvail) {
+      openSnackbar(`${t('cartStockLimitToast')} (${maxAvail} un.)`);
+      return;
+    }
+  }
+
   item.qty += delta;
   if (item.qty <= 0) {
     state.cart.splice(index, 1);

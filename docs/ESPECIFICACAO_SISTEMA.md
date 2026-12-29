@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | **Sistema** | Sabor Criollo — Progressive Web App (PWA) de Comidas e Bebidas Venezuelanas |
-| **Versão da Especificação** | `1.0` (alinhada ao Service Worker `sabor-criollo-v9`) |
+| **Versão da Especificação** | `1.0` (alinhada ao Service Worker `sabor-criollo-v12`) |
 | **Data** | 29/12/2026 |
 | **Status** | MVP Funcional publicado em produção |
 | **URL de Produção (Hosting)** | `https://caribean-coffe.web.app` |
@@ -97,10 +97,10 @@ O sistema reconhece três perfis operacionais:
   - Exibir 4 KPIs (*Produtos ativos*, *Unidades em estoque*, *Valor total em estoque* e *Estoque baixo / zerado*).
   - Exibir **cards de estoque** com foto (clicável para abrir o popup real da loja), nome, classificação, preço unitário, quantidade + mínimo, **valor de estoque (`preço × quantidade`)**, última alteração (usuário + data/hora), botões rápidos **`−1` / `+1`**, **`Ajustar`**, **`Editar`** e **`Excluir`**.
   - Permitir **cadastro e edição** de produto sincronizados instantaneamente com os cards e popup do catálogo, aceitando foto via **preset do catálogo**, **URL** ou **upload local** (comprimido via Canvas).
-  - Registrar em **Log de Auditoria** (`sc_stock_logs_v1`) **toda** criação (`create`), edição (`update`), ajuste (`adjust`), exclusão (`delete`) ou venda (`sale`), contendo **ação, produto, resumo antes → depois, motivo, nome, e-mail, perfil do usuário responsável, data e hora exatas**.
+  - Registrar em **Log de Auditoria** (`sc_stock_logs_v1`) **toda** criação (`create`), edição (`update`), ajuste (`adjust`), exclusão (`delete`) ou venda (`sale`), contendo **ação, produto, resumo antes → depois, motivo, nome, e-mail, perfil do usuário responsável, data e hora exatas** (até 150 registros armazenados; a tabela na UI exibe os 40 mais recentes e o CSV exporta todos).
   - Filtrar logs por ação e exportar CSV tanto do estoque quanto do histórico de auditoria.
 - **RF-19 — Gestão de Pedidos:** listar todos os pedidos registrados com alteração de status (`received`, `preparing`, `delivering`, `delivered`, `canceled`).
-- **RF-20 — Integração Google / Firebase:** aba dedicada para salvar ou remover a configuração pública do Firebase Web App (`apiKey`, `authDomain`, `projectId`, `appId`) no `localStorage`.
+- **RF-20 — Integração Google / Firebase:** aba dedicada para salvar ou remover a configuração pública do Firebase Web App (`apiKey`, `authDomain`, `projectId`, `appId` obrigatórios na UI) no `localStorage`.
 
 ---
 
@@ -112,7 +112,7 @@ O sistema reconhece três perfis operacionais:
 | **RN-02** | A taxa de entrega é fixa em **R$ 8,00** quando há itens no carrinho e modalidade `delivery`; na modalidade `pickup` (retirada) a taxa é **R$ 0,00** (*Grátis*). |
 | **RN-03** | Todos os valores monetários são formatados com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` (separador de milhar e vírgula decimal, ex.: `R$ 4.395,80`). |
 | **RN-04** | O cronômetro de abandono é fixado em **10 minutos** (`600.000 ms`) a partir da última interação no carrinho (`sc_cart_last_activity`). Qualquer adição, remoção ou alteração de quantidade reinicia o ciclo e oculta o banner. |
-| **RN-05** | O popup de detalhes impede adicionar quantidade superior ao `stockQty` disponível (com teto visual de `20` unidades por operação). Se `stockQty === 0`, os botões de compra ficam desabilitados e o card exibe **Esgotado**. |
+| **RN-05** | O popup de detalhes, a adição rápida no card e o stepper do carrinho impedem ultrapassar o `stockQty` disponível somado entre variações do mesmo produto (teto visual de `20` unidades por adição no popup). Se `stockQty === 0`, os botões de compra ficam desabilitados e o card exibe **Esgotado**. |
 | **RN-06** | Um produto é classificado como **Estoque baixo** quando `0 < stockQty <= minStock`, **Esgotado** quando `stockQty === 0` e **Em estoque** quando `stockQty > minStock`. |
 | **RN-07** | O **Valor de estoque** de um produto é `price × stockQty`; o **Valor total em estoque** é a soma sobre todos os produtos ativos. |
 | **RN-08** | Toda mutação de estoque valida `actor && actor.role === 'admin' && actor.status !== 'blocked'`. Tentativas não autorizadas retornam erro `stockErrAdminOnly`. |
@@ -127,14 +127,14 @@ O sistema reconhece três perfis operacionais:
 
 | ID | Categoria | Especificação |
 |---|---|---|
-| **RNF-01** | **Responsividade** | Layout fluido mobile-first (testado de `390×844` até `1280×712+`), sem overflow horizontal. Breakpoints principais: `540px`, `560px`, `600px`, `640px`, `680px`, `720px`, `820px`, `860px`, `900px`, `920px`, `1000px`, `1020px`. |
+| **RNF-01** | **Responsividade** | Layout fluido mobile-first (testado de `390×844` até `1280×712+`), sem overflow horizontal. Breakpoints principais: `540px`, `560px`, `600px`, `640px`, `680px`, `720px`, `768px`, `820px`, `860px`, `900px`, `920px`, `1000px`, `1020px`. |
 | **RNF-02** | **Usabilidade e Design** | Componentes inspirados em **Google Material Design 3** (elevação tonal, bordas arredondadas `16–28px`, pílulas, chips de filtro, snackbar, side sheet/bottom sheet). |
-| **RNF-03** | **Desempenho e Offline** | Assets otimizados (`~100–250 KB` por foto), zero bundle/framework pesado e Service Worker (`sabor-criollo-v9`) com **network-first** para código (`html/js/css/webmanifest`) e **cache-first** para mídia (`jpg/png/svg`). |
-| **RNF-04** | **Segurança** | Escape de conteúdo dinâmico (`escapeHtml()`) para prevenção de XSS; senhas locais armazenadas com hash `SHA-256` (Web Crypto API) + salt; nenhum segredo/token versionado no Git; `.git/`, `.github/`, `.firebaserc`, `README.md` e `docs/**` ignorados no Firebase Hosting. |
+| **RNF-03** | **Desempenho e Offline** | Assets otimizados (`~100–250 KB` por foto), zero bundle/framework pesado e Service Worker (`sabor-criollo-v12`) com bypass de requisições cross-origin, **network-first** para código (`html/js/css/webmanifest`) e **cache-first** para mídia (`jpg/png/svg`). |
+| **RNF-04** | **Segurança** | Escape de conteúdo dinâmico (`escapeHtml()`) e validação de URLs de imagem (`sanitizeImageUrl()`) via `js/sanitize.js` contra XSS (exceção estática: `data-i18n-html` em `index.html` apenas para `heroTitle` do dicionário interno); 7 cabeçalhos HTTP globais incluindo `Content-Security-Policy` em `firebase.json`; senhas locais com hash `SHA-256` (Web Crypto API, salt fixo de MVP `sc_mvp_salt` e fallback 32-bit se `crypto.subtle` estiver indisponível); nenhum segredo/token versionado no Git; `.git/`, `.github/`, `.firebaserc`, `*.log`, `firebase-debug.log`, `README.md` e `docs/**` ignorados no Firebase Hosting. |
 | **RNF-05** | **Acessibilidade** | Contraste WCAG adequado (textos escuros/berry `#B8424A` e verde `#236B4B` sobre fundos pastéis claros), navegação por teclado (`Enter`/`Space` nos cards, `Escape` nos modais), foco visível e atributos `role`/`aria-*`. |
 | **RNF-06** | **Manutenibilidade** | Arquitetura modular em ES Modules nativos separando dados, traduções, estilização e controladores de UI, sem etapa de transpilação. |
 | **RNF-07** | **Compatibilidade** | Suporte aos navegadores modernos (Chrome, Edge, Safari, Firefox mobile e desktop) com suporte a `ES Modules`, `localStorage`, `Service Worker` e `Intl.NumberFormat`. |
-| **RNF-08** | **Auditabilidade** | Retenção de até **30 eventos** no log geral (`sc_audit_v1`) e até **150 eventos** detalhados no log de estoque (`sc_stock_logs_v1`). |
+| **RNF-08** | **Auditabilidade** | Retenção de até **30 eventos** no log geral (`sc_audit_v1`) e até **150 eventos** detalhados no log de estoque (`sc_stock_logs_v1`, com exibição dos **40** mais recentes na tabela e exportação completa via CSV). |
 
 ---
 
@@ -145,16 +145,18 @@ O sistema reconhece três perfis operacionais:
 ```mermaid
 flowchart TD
     UI["index.html + css/styles.css + css/auth-admin.css"] --> APP["js/app.js (Roteamento, Vitrine, Popup, Carrinho, Timer 10m)"]
+    APP --> SAN["js/sanitize.js (escapeHtml + sanitizeImageUrl)"]
     APP --> I18N["js/i18n.js + js/auth-i18n.js + js/stock-i18n.js"]
     APP --> STOCK_STORE["js/stock-store.js (Produtos vivos, Valor de estoque, Auditoria)"]
     STOCK_STORE --> SEED["js/products.js (Seed inicial de 12 produtos)"]
+    STOCK_STORE --> SAN
     APP --> AUTH_UI["js/auth-ui.js (Auth Modal, Perfil, Painel Admin)"]
     AUTH_UI --> AUTH_STORE["js/auth-store.js (Usuários, Sessão, Pedidos, Log geral)"]
     AUTH_UI --> STOCK_UI["js/stock-ui.js (Cards de Estoque, Modais, Tabela de Log)"]
     STOCK_UI --> STOCK_STORE
     STOCK_STORE --> AUTH_STORE
     AUTH_UI --> FB["js/firebase-config.js (Adaptador Firebase Auth v11.1.0)"]
-    APP --> SW["sw.js (Service Worker sabor-criollo-v9)"]
+    APP --> SW["sw.js (Service Worker sabor-criollo-v12)"]
     SW --> LS[("localStorage / Cache Storage")]
     AUTH_STORE --> LS
     STOCK_STORE --> LS
@@ -224,7 +226,7 @@ flowchart LR
 | `sc_audit_v1` | Array de eventos de auditoria geral | Últimos `30` registros |
 | `sc_stock_products_v1` | Array de objetos `StockProduct` (fonte viva do catálogo) | Persistente |
 | `sc_stock_logs_v1` | Array de eventos `StockLog` | Últimos `150` registros |
-| `sc_firebase_config` | JSON `{ apiKey, authDomain, projectId, appId }` | Opcional |
+| `sc_firebase_config` | JSON `{ apiKey, authDomain, projectId, appId }` (opcionalmente `storageBucket`, `messagingSenderId`, `measurementId` via config completa/CI) | Opcional |
 
 ### 7.2 Principais Entidades
 
@@ -276,8 +278,8 @@ flowchart LR
 sabor-criollo/
 ├── index.html                        # Shell SPA, views, modais e drawer do carrinho
 ├── manifest.webmanifest              # Metadados PWA instalável
-├── sw.js                             # Service Worker (sabor-criollo-v9)
-├── firebase.json                     # Regras de Firebase Hosting, headers e ignore
+├── sw.js                             # Service Worker (sabor-criollo-v12)
+├── firebase.json                     # Regras de Firebase Hosting, headers/CSP e ignore
 ├── .firebaserc                       # Projeto padrão local (não versionado no Git)
 ├── .gitignore                        # Exclusão de segredos, logs e arquivos locais
 ├── .github/workflows/
@@ -288,6 +290,7 @@ sabor-criollo/
 │   └── auth-admin.css                # Auth, perfil, dashboard e estoque
 ├── js/
 │   ├── app.js                        # Orquestração geral, catálogo, popup, carrinho e timer
+│   ├── sanitize.js                   # Helpers XSS (escapeHtml e sanitizeImageUrl)
 │   ├── i18n.js                       # Dicionário base (PT/ES/EN) + merge modular
 │   ├── auth-i18n.js                  # Traduções de auth/conta/admin
 │   ├── stock-i18n.js                 # Traduções de estoque e auditoria
@@ -304,7 +307,9 @@ sabor-criollo/
     ├── ESPECIFICACAO_SISTEMA.md      # Este documento
     ├── ARQUITETURA.md                # Detalhes técnicos resumidos
     ├── FIREBASE_GOOGLE_AUTH.md       # Guia de configuração Google OAuth real
-    └── CICD_GITHUB_ACTIONS.md        # Guia de secrets e execução do pipeline CI/CD
+    ├── CICD_GITHUB_ACTIONS.md        # Guia de secrets e execução do pipeline CI/CD
+    ├── PROPOSTA_BANCO_FIREBASE.md    # Proposta técnica Cloud Firestore e padrões
+    └── BACKLOG_PROJETO.md            # Backlog priorizado e roadmap por sprints
 ```
 
 ---
@@ -312,21 +317,22 @@ sabor-criollo/
 ## 10. Infraestrutura, Deploy e Pipeline CI/CD
 
 ### 10.1 Firebase Hosting (`caribean-coffe`)
-- **Arquivos publicados:** `31` arquivos públicos da PWA.
-- **Exclusões obrigatórias (`ignore`):** `firebase.json`, `**/.*`, `**/.*/**`, `.git`, `.git/**`, `.gitignore`, `.firebaserc`, `**/node_modules/**`, `README.md`, `docs/**`.
+- **Arquivos publicados:** `32` arquivos públicos da PWA no código atual (`main`, incluindo `js/sanitize.js`; último deploy em produção anterior serviu `31` arquivos / `v9`).
+- **Exclusões obrigatórias (`ignore`):** `firebase.json`, `**/.*`, `**/.*/**`, `.git`, `.git/**`, `.gitignore`, `.firebaserc`, `firebase-debug.log`, `firebase-debug.*.log`, `*.log`, `**/node_modules/**`, `README.md`, `docs/**`.
 - **Rewrites:** `** → /index.html` (SPA fallback).
 - **Cabeçalhos HTTP:**
+  - `**` → 7 cabeçalhos globais de segurança: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` e `Content-Security-Policy` estrita.
   - `/sw.js` → `Cache-Control: no-cache, no-store, must-revalidate`
   - `/manifest.webmanifest` → `Content-Type: application/manifest+json; charset=utf-8`, `Cache-Control: no-cache`
   - `**/*.@(jpg|jpeg|png|svg|webp)` → `Cache-Control: public, max-age=604800`
 
 ### 10.2 GitHub Actions (CI/CD)
 - **`firebase-hosting-merge.yml`** (gatilho: `push` em `main` / `workflow_dispatch`): valida sintaxe JS, valida JSONs/arquivos obrigatórios, checa ausência de segredos, injeta `FIREBASE_WEB_CONFIG_JSON` (se definido) e publica no canal `live`.
-- **`firebase-hosting-pull-request.yml`** (gatilho: `pull_request` em `main`): executa as mesmas validações e cria canal de preview temporário (somente para PRs do próprio repositório).
+- **`firebase-hosting-pull-request.yml`** (gatilho: `pull_request` em `main`): executa as mesmas validações e cria canal de preview temporário (somente para PRs do próprio repositório, se o secret estiver configurado).
 - **Secrets necessários no GitHub:**
   - `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` (obrigatório — JSON de Service Account com papel *Firebase Hosting Admin*).
   - `FIREBASE_WEB_CONFIG_JSON` (opcional — ativa Google Sign-In real sem versionar a config no repo público).
-- **Configuração de permissões do Actions no repositório:** para evitar `Startup failure`, permitir actions externas (`Allow all actions` ou *select actions* para `actions/checkout`, `actions/setup-node` e `FirebaseExtended/action-hosting-deploy`) e ajustar ou fixar SHAs caso `sha_pinning_required` permaneça ativo.
+- **Permissões do Actions no repositório:** atualmente `allowed_actions: "all"` e `sha_pinning_required: false`; recomenda-se cadastrar os secrets acima e, opcionalmente, fixar as actions externas por SHA (`SEC-01`).
 
 ---
 
@@ -334,7 +340,7 @@ sabor-criollo/
 
 1. **Segredos e repositório público:** o código versionado no GitHub não contém chaves privadas, tokens CI nem a configuração real do projeto Firebase (mantida localmente / via secret de CI).
 2. **Migração de persistência para produção:** substituir `localStorage` por **Cloud Firestore** para usuários, pedidos, produtos/estoque e logs de auditoria sincronizados entre dispositivos.
-3. **Autorização real:** atribuir `admin: true` exclusivamente via **Firebase Custom Claims** (Admin SDK / Cloud Functions) e aplicar **Firestore Security Rules** bloqueando escrita de estoque, pedidos e papéis por clientes comuns.
+3. **Autorização real:** atribuir `role: 'admin'` (além de `'staff'` / `'client'`) exclusivamente via **Firebase Custom Claims** (Admin SDK / Cloud Functions) e aplicar **Firestore Security Rules** verificando `request.auth.token.role == 'admin'`, bloqueando escrita de estoque, pedidos e papéis por clientes comuns.
 4. **Rotação de tokens:** sempre utilizar Service Accounts ou secrets de ambiente em vez de compartilhar tokens CLI em texto aberto.
 
 ---
@@ -349,7 +355,7 @@ Os seguintes cenários foram verificados no navegador (`desktop 1280×712` e `mo
 - Carrinho persistente com cronômetro regressivo de 10 minutos e banner de lembrete funcional.
 - Bloqueio da rota `#admin` para visitantes/não-admins.
 - Login admin, CRUD de usuários, criação e ajuste `+1` de produto no **Estoque** (*Arepa Reina Pepiada*), prévia de valor de estoque em tempo real, registro completo no **Log de auditoria** (usuário, e-mail, perfil, data, hora e motivo) e formatação monetária `R$ 4.395,80`.
-- Deploy HTTPS ativo em `https://caribean-coffe.web.app` servindo `31` arquivos limpos, `sw.js` `v9` e bloqueando exposição de `/.git/` e `/.github/`.
+- Deploy HTTPS ativo em `https://caribean-coffe.web.app` (última publicação validada: `31` arquivos limpos, `sw.js` `v9`; `main` já avançou para `sabor-criollo-v12` com `js/sanitize.js`, cabeçalhos CSP e limite de estoque no carrinho, aguardando redeploy).
 
 ---
 

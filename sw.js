@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sabor-criollo-v11';
+const CACHE_NAME = 'sabor-criollo-v12';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -53,5 +53,6 @@ Durante o deploy, o pipeline injeta automaticamente essa configuração antes de
 - **Validação antes do deploy**: erros de sintaxe JS, JSON inválido ou ausência de `index.html`, `manifest.webmanifest`, `sw.js` ou `firebase.json` bloqueiam o deploy.
 - **Verificação contra vazamento de segredos**: interrompe o workflow se detectar padrões de chave privada, GitHub token ou CI token `1//...`.
 - **Proteção para PRs de forks**: `preview_deploy` só roda quando o PR vem do próprio repositório.
-- **Permissões mínimas**: `contents: read` no workflow de produção.
-- **`.git/` e docs ignorados**: `firebase.json` garante que apenas os arquivos públicos da PWA sejam publicados.
+- **Permissões mínimas**: `contents: read` no workflow de produção; `checks: write` e `pull-requests: write` no workflow de PR (necessárias para o comentário/status de preview).
+- **Preview condicional**: se `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` ainda não estiver cadastrado no GitHub, o workflow de PR conclui apenas a validação sem publicar canal de preview (enquanto o workflow de `main` falha explicitamente até o secret ser criado).
+- **`.git/`, logs e docs ignorados**: `firebase.json` ignora `.git`, dotfiles, `firebase-debug.log`, `*.log`, `README.md` e `docs/**`, garantindo que apenas os arquivos públicos da PWA sejam publicados.
