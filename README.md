@@ -116,6 +116,7 @@ Também é possível entrar diretamente pelos botões **Demo Admin**, **Demo Cli
 
 ## Documentação adicional
 
+- [Especificação de Sistema (SRS)](./docs/ESPECIFICACAO_SISTEMA.md)
 - [Arquitetura técnica e fluxo de dados](./docs/ARQUITETURA.md)
 - [Guia de ativação do Google Sign-In com Firebase Auth](./docs/FIREBASE_GOOGLE_AUTH.md)
 - [Pipeline CI/CD (GitHub Actions → Firebase Hosting)](./docs/CICD_GITHUB_ACTIONS.md)
