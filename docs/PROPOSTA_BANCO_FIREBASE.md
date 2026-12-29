@@ -20,6 +20,7 @@ A PWA atual já possui uma separação modular favorável à migração para ban
 | `js/auth-store.js` | `sc_users_v1`, `sc_session_uid_v1`, `sc_orders_v1`, `sc_audit_v1` | Usuários, sessão, pedidos, auditoria geral |
 | `js/stock-store.js` | `sc_stock_products_v1`, `sc_stock_logs_v1` | Produtos vivos (seed `js/products.js`), saldo, valor de estoque, logs |
 | `js/app.js` | `sc_cart`, `sc_lang`, `sc_fulfillment`, `sc_cart_last_activity` | Vitrine, popup, carrinho e timer de 10 min |
+| `js/sanitize.js` | Sem persistência (`firebase.json` aplica CSP/headers) | Helpers `escapeHtml()` e `sanitizeImageUrl()` contra XSS |
 | `js/auth-ui.js` / `js/stock-ui.js` | DOM Vanilla + ES Modules | Telas de autenticação, perfil e abas do painel admin |
 
 ### Gargalos atuais que o banco Firebase resolve
@@ -222,7 +223,7 @@ Mantém compatibilidade direta com o esquema já existente em `js/stock-store.js
 #### 7. `orders/{orderId}` *(Pedidos — compatível com `recordOrder`)*
 ```json
 {
-  "code": "SC-1094",
+  "code": "#SC-1094",
   "source": "pwa",
   "quoteId": null,
   "userId": "uid_ou_null",
@@ -383,7 +384,7 @@ Operações críticas que **não podem ficar inconsistentes**:
   - `products`: `(active ASC, category ASC, name.pt ASC)`
 
 ### 4.7 Cache Offline-First + Armazenamento de Mídia
-- Habilitar cache persistente do Firestore (`initializeFirestore` com `persistentLocalCache({ tabManager: persistentMultipleTabManager() })`), complementando o `sw.js` `sabor-criollo-v9`.
+- Habilitar cache persistente do Firestore (`initializeFirestore` com `persistentLocalCache({ tabManager: persistentMultipleTabManager() })`), complementando o `sw.js` `sabor-criollo-v12`.
 - Mover upload de fotos de produtos (hoje Base64 em `localStorage`) para **Firebase Storage** (`products/{productId}/cover.jpg`), salvando apenas a URL pública e mantendo `thumb` otimizada (~400px) para cards.
 
 ### 4.8 Zero-Trust & Governança de Segurança

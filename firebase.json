@@ -9,6 +9,9 @@
       ".git/**",
       ".gitignore",
       ".firebaserc",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "*.log",
       "**/node_modules/**",
       "README.md",
       "docs/**"

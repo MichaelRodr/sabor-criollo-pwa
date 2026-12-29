@@ -90,7 +90,8 @@ export const STOCK_TRANSLATIONS = {
     popupStockLabel: 'Disponível em estoque:',
     popupOutOfStock: 'Temporariamente esgotado',
     popupLowStock: 'Últimas unidades',
-    popupClassLabel: 'Classificação'
+    popupClassLabel: 'Classificação',
+    cartStockLimitToast: 'Limite de estoque disponível atingido'
   },
 
   es: {
@@ -184,7 +185,8 @@ export const STOCK_TRANSLATIONS = {
     popupStockLabel: 'Disponible en stock:',
     popupOutOfStock: 'Agotado temporalmente',
     popupLowStock: 'Últimas unidades',
-    popupClassLabel: 'Clasificación'
+    popupClassLabel: 'Clasificación',
+    cartStockLimitToast: 'Límite de stock disponible alcanzado'
   },
 
   en: {
@@ -278,6 +280,7 @@ export const STOCK_TRANSLATIONS = {
     popupStockLabel: 'In stock:',
     popupOutOfStock: 'Temporarily out of stock',
     popupLowStock: 'Low stock',
-    popupClassLabel: 'Classification'
+    popupClassLabel: 'Classification',
+    cartStockLimitToast: 'Available stock limit reached'
   }
 };

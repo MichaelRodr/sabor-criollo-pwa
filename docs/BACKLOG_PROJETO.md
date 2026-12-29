@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | **Projeto** | Sabor Criollo — PWA de Comidas e Bebidas Venezuelanas |
-| **Versão Base** | MVP `v1.0` (`sabor-criollo-v9` / `https://caribean-coffe.web.app`) |
+| **Versão Base** | MVP `v1.0` (`sabor-criollo-v12` em `main` / `https://caribean-coffe.web.app` aguardando redeploy) |
 | **Data** | 29/12/2026 |
 | **Metodologia Sugerida** | Scrum / Kanban com sprints de 2 semanas |
 | **Escala de Estimativa** | Story Points (Fibonacci: `1, 2, 3, 5, 8, 13`) |
@@ -53,11 +53,11 @@ flowchart LR
 | **SEC-04** | Escrever e publicar `firestore.rules` e `storage.rules` | `P0` | 8 | 📋 Backlog | SEC-03, DB-02 |
 | **SEC-05** | Ativar Firebase App Check (reCAPTCHA v3 / Enterprise) | `P1` | 3 | 📋 Backlog | DB-01 |
 | **SEC-06** | Adequação LGPD (consentimento, exportação e exclusão de conta) | `P1` | 5 | 📋 Backlog | DB-03 |
-| **SEC-07** | Cabeçalhos HTTP de segurança (CSP, HSTS, X-Frame-Options) e auditoria XSS | `P1` | 5 | 🟡 Parcial | — |
+| **SEC-07** | Cabeçalhos HTTP de segurança (CSP, HSTS, X-Frame-Options) e auditoria XSS | `P1` | 5 | 🟡 Parcial *(PR `#7` mesclado; pendente redeploy)* | — |
 
 ### Histórias e Critérios de Aceite (Principais)
-- **SEC-01:** *Como responsável técnico, quero os workflows do GitHub Actions aprovados com SHAs fixados e secrets configurados para evitar `Startup failure` e ataques de supply chain.*
-  - **CA:** `firebase-hosting-merge.yml` e `firebase-hosting-pull-request.yml` executam sem erro com `sha_pinning_required: true`; `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` configurado em Repository Secrets.
+- **SEC-01:** *Como responsável técnico, quero os workflows do GitHub Actions aprovados com SHAs fixados e secrets configurados para evitar falhas de pipeline e ataques de supply chain.*
+  - **CA:** `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` configurado em Repository Secrets (permissões atuais do repo: `allowed_actions: "all"`, `sha_pinning_required: false`); actions externas fixadas por SHA se desejado.
 - **SEC-02:** *Como administrador, quero revogar tokens CLI antigos (`1//...`) e usar somente Service Account com menor privilégio (`roles/firebasehosting.admin`).*
   - **CA:** nenhum token em histórico local/chat ativo; deploy CI/CD funcionando via Service Account.
 - **SEC-03:** *Como sistema, quero controlar o papel `admin` exclusivamente via Cloud Function (`setUserRole`) e Custom Claims para impedir escalonamento de privilégio pelo cliente.*
@@ -83,7 +83,7 @@ flowchart LR
 | **DB-06** | Implementar `suppliers` e `purchase_orders` (fornecedores + entrada de estoque) | `P2` | 8 | 📋 Backlog | DB-03 |
 | **DB-07** | Implementar `billing_entries` (receitas/despesas) e `analytics_daily/monthly` (CQRS) | `P1` | 8 | 📋 Backlog | DB-03, SAL-01 |
 | **DB-08** | Configurar índices (`firestore.indexes.json`), paginação por cursor e backup diário | `P1` | 2 | 📋 Backlog | DB-03 |
-| **DB-09** | Gerenciamento resiliente de `localStorage` (versionamento, quota, limpeza e sincronização) | `P1` | 5 | 🟡 Parcial | DB-02 |
+| **DB-09** | Gerenciamento resiliente de `localStorage` (versionamento, quota, limpeza e sincronização) | `P1` | 5 | 📋 Backlog | DB-02 |
 
 ### Critérios de Aceite (Destaques)
 - **DB-02:** `app.js`, `auth-ui.js` e `stock-ui.js` consomem repositórios assíncronos (`LocalAdapter` / `FirestoreAdapter`) sem acoplar lógica de DOM às chamadas do SDK.
