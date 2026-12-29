@@ -28,15 +28,7 @@ import {
 
 import { createStockController } from './stock-ui.js';
 import { ensureStockSeeded, getStockSummary } from './stock-store.js';
-
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+import { escapeHtml, sanitizeImageUrl } from './sanitize.js';
 
 function initialsOf(name) {
   const parts = String(name || 'SC').trim().split(/\s+/);
@@ -257,8 +249,9 @@ export function createAuthController(deps) {
     els.accountGuestIcon.style.display = 'none';
     els.accountHeaderAvatar.style.display = 'inline-flex';
     els.accountHeaderAvatar.classList.toggle('admin', user.role === 'admin');
-    if (user.photoURL) {
-      els.accountHeaderAvatar.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="" />`;
+    const safePhoto = sanitizeImageUrl(user.photoURL, '');
+    if (safePhoto) {
+      els.accountHeaderAvatar.innerHTML = `<img src="${escapeHtml(safePhoto)}" alt="" />`;
     } else {
       els.accountHeaderAvatar.textContent = initialsOf(user.name);
     }
@@ -298,8 +291,9 @@ export function createAuthController(deps) {
       (o) => o.userId === user.id || o.customerEmail.toLowerCase() === user.email.toLowerCase()
     );
 
-    const avatarHtml = user.photoURL
-      ? `<img src="${escapeHtml(user.photoURL)}" alt="" />`
+    const safeAvatarUrl = sanitizeImageUrl(user.photoURL, '');
+    const avatarHtml = safeAvatarUrl
+      ? `<img src="${escapeHtml(safeAvatarUrl)}" alt="" />`
       : escapeHtml(initialsOf(user.name));
 
     const statusLabelMap = {
@@ -540,7 +534,8 @@ export function createAuthController(deps) {
       ? `<tr><td colspan="6" style="text-align:center;padding:36px 16px;color:var(--md-on-surface-variant);">${t('noUsersMatch')}</td></tr>`
       : filtered.map((u) => {
           const isSelf = cur && u.id === cur.id;
-          const avatarInner = u.photoURL ? `<img src="${escapeHtml(u.photoURL)}" alt="" />` : escapeHtml(initialsOf(u.name));
+          const safeRowPhoto = sanitizeImageUrl(u.photoURL, '');
+          const avatarInner = safeRowPhoto ? `<img src="${escapeHtml(safeRowPhoto)}" alt="" />` : escapeHtml(initialsOf(u.name));
           return `
             <tr>
               <td>

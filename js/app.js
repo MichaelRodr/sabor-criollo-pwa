@@ -2,6 +2,7 @@ import { TRANSLATIONS } from './i18n.js';
 import { getStockProducts, getStockProductById, decrementStockForOrder } from './stock-store.js';
 import { createAuthController } from './auth-ui.js';
 import { recordOrder, getCurrentUser } from './auth-store.js';
+import { escapeHtml, sanitizeImageUrl } from './sanitize.js';
 
 let authCtrl = null;
 
@@ -209,7 +210,12 @@ function createProductCard(product) {
   card.className = 'product-card';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', `${product.name[state.lang] || product.name.pt} — ${t('detailsHint')}`);
+  const pName = product.name?.[state.lang] || product.name?.pt || '';
+  const pUnit = product.unit?.[state.lang] || product.unit?.pt || '';
+  const pDesc = product.shortDesc?.[state.lang] || product.shortDesc?.pt || '';
+  const pImg = sanitizeImageUrl(product.image);
+  const pId = escapeHtml(product.id);
+  card.setAttribute('aria-label', `${pName} — ${t('detailsHint')}`);
 
   const qty = Math.max(0, Number(product.stockQty ?? 10));
   const min = Math.max(0, Number(product.minStock ?? 5));
@@ -218,35 +224,36 @@ function createProductCard(product) {
 
   let badgeHtml = '';
   if (isOut) {
-    badgeHtml = `<span class="card-badge out">${t('stockStatusOut')}</span>`;
+    badgeHtml = `<span class="card-badge out">${escapeHtml(t('stockStatusOut'))}</span>`;
   } else if (isLow) {
-    badgeHtml = `<span class="card-badge low">${t('popupLowStock')} (${qty})</span>`;
+    badgeHtml = `<span class="card-badge low">${escapeHtml(t('popupLowStock'))} (${qty})</span>`;
   } else if (product.badge) {
-    badgeHtml = `<span class="card-badge ${product.badge.key || ''}">${product.badge[state.lang] || product.badge.pt}</span>`;
+    const bKey = ['popular', 'fresh', 'low', 'out'].includes(product.badge.key) ? product.badge.key : '';
+    badgeHtml = `<span class="card-badge ${bKey}">${escapeHtml(product.badge[state.lang] || product.badge.pt)}</span>`;
   }
 
-  const classLabel = product.classification ? ` • ${product.classification}` : '';
+  const classLabel = product.classification ? ` • ${escapeHtml(product.classification)}` : '';
 
   card.innerHTML = `
     <div class="card-media">
-      <img src="${product.image}" alt="${product.name[state.lang] || product.name.pt}" loading="lazy" />
+      <img src="${escapeHtml(pImg)}" alt="${escapeHtml(pName)}" loading="lazy" />
       ${badgeHtml}
     </div>
     <div class="card-body">
       <div class="card-meta-row">
-        <span>${getCategoryLabel(product.category)}${classLabel}</span>
-        <span>${product.unit?.[state.lang] || product.unit?.pt || ''}</span>
+        <span>${escapeHtml(getCategoryLabel(product.category))}${classLabel}</span>
+        <span>${escapeHtml(pUnit)}</span>
       </div>
-      <h3 class="card-title">${product.name[state.lang] || product.name.pt}</h3>
-      <p class="card-desc">${product.shortDesc?.[state.lang] || product.shortDesc?.pt || ''}</p>
+      <h3 class="card-title">${escapeHtml(pName)}</h3>
+      <p class="card-desc">${escapeHtml(pDesc)}</p>
       <div class="card-footer">
         <div class="price-block">
-          <span class="price-label">${t('fromLabel')}</span>
-          <span class="price-value">${formatPrice(product.price)}</span>
+          <span class="price-label">${escapeHtml(t('fromLabel'))}</span>
+          <span class="price-value">${escapeHtml(formatPrice(product.price))}</span>
         </div>
-        <button type="button" class="quick-add-btn" data-quick-add="${product.id}" ${isOut ? 'disabled' : ''}>
+        <button type="button" class="quick-add-btn" data-quick-add="${pId}" ${isOut ? 'disabled' : ''}>
           <span class="material-symbols-outlined">${isOut ? 'block' : 'add'}</span>
-          <span>${isOut ? t('stockStatusOut') : t('quickAdd')}</span>
+          <span>${escapeHtml(isOut ? t('stockStatusOut') : t('quickAdd'))}</span>
         </button>
       </div>
     </div>
@@ -375,10 +382,10 @@ function renderProductModal() {
   }
   const total = unitPrice * state.modalQty;
 
-  els.modalImage.src = p.image;
-  els.modalImage.alt = p.name[state.lang] || p.name.pt;
+  els.modalImage.src = sanitizeImageUrl(p.image);
+  els.modalImage.alt = p.name?.[state.lang] || p.name?.pt || '';
   els.modalCategory.textContent = `${getCategoryLabel(p.category)} • ${opt.label[state.lang] || opt.label.pt}`;
-  els.modalTitle.textContent = p.name[state.lang] || p.name.pt;
+  els.modalTitle.textContent = p.name?.[state.lang] || p.name?.pt || '';
   els.modalPrice.textContent = formatPrice(unitPrice);
 
   const stockCls = isOut ? 'blocked' : (isLow ? 'email' : 'active');
@@ -386,9 +393,9 @@ function renderProductModal() {
     ? t('popupOutOfStock')
     : `${t('popupStockLabel')} ${qtyAvailable} un.${isLow ? ` (${t('popupLowStock')})` : ''}`;
   const classTxt = p.classification
-    ? `<span class="detail-tag">${t('popupClassLabel')}: <strong>${p.classification}</strong></span>`
+    ? `<span class="detail-tag">${escapeHtml(t('popupClassLabel'))}: <strong>${escapeHtml(p.classification)}</strong></span>`
     : '';
-  els.modalStockMeta.innerHTML = `${classTxt}<span class="status-pill ${stockCls}">${stockTxt}</span>`;
+  els.modalStockMeta.innerHTML = `${classTxt}<span class="status-pill ${stockCls}">${escapeHtml(stockTxt)}</span>`;
 
   els.modalDesc.textContent = p.fullDesc?.[state.lang] || p.fullDesc?.pt || '';
   els.modalQtyVal.textContent = String(isOut ? 0 : state.modalQty);
@@ -556,18 +563,20 @@ function renderCart() {
 
     const row = document.createElement('div');
     row.className = 'cart-item';
+    const pName = product.name?.[state.lang] || product.name?.pt || '';
+    const optLabel = option.label?.[state.lang] || option.label?.pt || '';
     row.innerHTML = `
-      <img src="${product.image}" alt="${product.name[state.lang]}" />
+      <img src="${escapeHtml(sanitizeImageUrl(product.image))}" alt="${escapeHtml(pName)}" />
       <div class="cart-item-info">
-        <div class="cart-item-title">${product.name[state.lang]}</div>
-        <div class="cart-item-variant">${option.label[state.lang]}</div>
+        <div class="cart-item-title">${escapeHtml(pName)}</div>
+        <div class="cart-item-variant">${escapeHtml(optLabel)}</div>
         <div class="cart-item-bottom">
           <div class="mini-stepper">
             <button type="button" data-dec="${idx}" aria-label="Diminuir">−</button>
-            <span>${item.qty}</span>
+            <span>${Number(item.qty) || 0}</span>
             <button type="button" data-inc="${idx}" aria-label="Aumentar">+</button>
           </div>
-          <span class="cart-item-price">${formatPrice(linePrice)}</span>
+          <span class="cart-item-price">${escapeHtml(formatPrice(linePrice))}</span>
         </div>
       </div>
     `;

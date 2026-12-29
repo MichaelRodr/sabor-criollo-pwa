@@ -5,6 +5,7 @@
 
 import { PRODUCTS } from './products.js';
 import { logAudit } from './auth-store.js';
+import { sanitizeImageUrl } from './sanitize.js';
 
 const KEYS = {
   products: 'sc_stock_products_v1',
@@ -241,7 +242,7 @@ export function createStockProduct(payload, actor) {
   const shortText = String(payload.shortDesc || `${namePt} disponível no cardápio.`).trim();
   const fullText = String(payload.fullDesc || shortText).trim();
   const classification = String(payload.classification || 'Clássico').trim();
-  const image = String(payload.image || './assets/images/hero-spread.jpg').trim();
+  const image = sanitizeImageUrl(payload.image, './assets/images/hero-spread.jpg');
 
   const newProduct = {
     id,
@@ -321,7 +322,7 @@ export function updateStockProduct(id, payload, actor) {
     category: payload.category || prev.category,
     classification,
     featured: payload.featured !== undefined ? Boolean(payload.featured) : prev.featured,
-    image: String(payload.image || prev.image).trim(),
+    image: sanitizeImageUrl(payload.image || prev.image, prev.image),
     price,
     stockQty,
     minStock,
