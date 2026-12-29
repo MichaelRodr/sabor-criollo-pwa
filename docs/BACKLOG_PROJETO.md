@@ -16,13 +16,13 @@
 | Código | Épico | Itens | Pontos Totais | Foco Principal |
 |---|---|---:|---:|---|
 | **E1 — SEC** | Segurança & Governança | 7 | 31 | Zero-Trust, Custom Claims, Firestore Rules, LGPD, CI/CD seguro |
-| **E2 — DB** | Banco de Dados (Firebase) | 8 | 47 | Cloud Firestore, Storage, repositórios, transações, CRM, faturamento, fornecedores |
+| **E2 — DB** | Banco de Dados (Firebase) | 9 | 52 | Cloud Firestore, Storage, `localStorage` resiliente, repositórios, transações, CRM, faturamento, fornecedores |
 | **E3 — SAL** | Sistema de Venda & Operação | 7 | 36 | Checkout real, orçamentos → pedido, cupons, frete, KDS/fila em tempo real |
 | **E4 — PAY** | Passarela de Pagamento | 6 | 34 | Pix, cartão de crédito/débito, webhooks idempotentes, conciliação e estorno |
 | **E5 — SOC** | Redes Sociais & Marketing | 5 | 21 | Open Graph/SEO, Instagram/TikTok catalog, compartilhamento, analytics/pixel |
 | **E6 — WA** | Integração com WhatsApp | 6 | 31 | Pedido formatado via link, WhatsApp Cloud API, status automático e recuperação 10 min |
 | **E7 — AI** | AI Agent (Atendimento & Vendas) | 6 | 37 | Assistente multilíngue PT/ES/EN, recomendação, cotação, dúvidas e handoff humano |
-| **Total** | **7 Épicos** | **45 itens** | **237 pts** | Evolução completa de MVP local para operação escalável |
+| **Total** | **7 Épicos** | **46 itens** | **242 pts** | Evolução completa de MVP local para operação escalável |
 
 ### Mapa de Dependências e Ondas de Entrega
 
@@ -83,6 +83,7 @@ flowchart LR
 | **DB-06** | Implementar `suppliers` e `purchase_orders` (fornecedores + entrada de estoque) | `P2` | 8 | 📋 Backlog | DB-03 |
 | **DB-07** | Implementar `billing_entries` (receitas/despesas) e `analytics_daily/monthly` (CQRS) | `P1` | 8 | 📋 Backlog | DB-03, SAL-01 |
 | **DB-08** | Configurar índices (`firestore.indexes.json`), paginação por cursor e backup diário | `P1` | 2 | 📋 Backlog | DB-03 |
+| **DB-09** | Gerenciamento resiliente de `localStorage` (versionamento, quota, limpeza e sincronização) | `P1` | 5 | 🟡 Parcial | DB-02 |
 
 ### Critérios de Aceite (Destaques)
 - **DB-02:** `app.js`, `auth-ui.js` e `stock-ui.js` consomem repositórios assíncronos (`LocalAdapter` / `FirestoreAdapter`) sem acoplar lógica de DOM às chamadas do SDK.
@@ -90,6 +91,12 @@ flowchart LR
 - **DB-04:** fotos deixam de ser salvas em Base64 no `localStorage`; URL otimizada (`thumb` + original) salva em `products/{id}.image`.
 - **DB-06:** receber uma `purchase_order` incrementa `stockQty`, cria `stock_movements` (`entrada`) e lança despesa `payable` em `billing_entries` via `runTransaction`.
 - **DB-07:** KPIs mensais no Dashboard carregam com **1 única leitura** via `analytics_monthly/{YYYY-MM}`.
+- **DB-09:** *Como sistema/administrador, quero uma camada centralizada para `localStorage` com versionamento, tratamento de erros/quota, limpeza e backup local para garantir estabilidade offline e transição segura para o Firestore.*
+  - Utilitário central (`storage.js`) com `try/catch` para `QuotaExceededError`, JSON corrompido e modo anônimo/restrito sem quebrar a aplicação.
+  - Versionamento de schema (`sc_schema_version`) com migração automática de chaves legadas e limpeza de chaves órfãs.
+  - Expiração/TTL para dados temporários (ex.: `sc_cart_last_activity`, `sc_reminder_shown_for`) e retenção controlada para logs locais (`sc_audit_v1`, `sc_stock_logs_v1`).
+  - Indicador de uso de armazenamento no `#admin` (modo local), com opções de **exportar/restaurar backup JSON** e **resetar dados demo** (mediante confirmação).
+  - Limpeza automática de dados sensíveis do `localStorage` ao migrar para Firebase Auth/Firestore (mantendo apenas preferências não sensíveis como `sc_lang` e carrinho offline).
 
 ---
 
@@ -188,7 +195,7 @@ flowchart LR
 | Sprint | Foco | Itens Sugeridos | Pontos |
 |---|---|---|---:|
 | **Sprint 1** | Segurança & Base Firestore | `SEC-01`, `SEC-02`, `SEC-07`, `DB-01`, `DB-02`, `WA-01` | 24 |
-| **Sprint 2** | Dados em Nuvem & Regras | `SEC-03`, `SEC-04`, `SEC-05`, `DB-03`, `DB-04`, `DB-08` | 31 |
+| **Sprint 2** | Dados em Nuvem & Regras | `SEC-03`, `SEC-04`, `SEC-05`, `DB-03`, `DB-04`, `DB-08`, `DB-09` | 36 |
 | **Sprint 3** | Venda Real & Operação | `DB-05`, `SAL-01`, `SAL-04`, `SAL-05`, `SAL-07`, `SOC-01`, `SOC-02` | 31 |
 | **Sprint 4** | Pagamentos & Financeiro | `PAY-01`, `PAY-02`, `PAY-04`, `PAY-05`, `DB-07` | 32 |
 | **Sprint 5** | Cartão, Orçamentos & Compras | `PAY-03`, `PAY-06`, `SAL-02`, `SAL-06`, `DB-06`, `WA-02` | 32 |
