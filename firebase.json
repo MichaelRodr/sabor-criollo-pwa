@@ -14,7 +14,8 @@
       "*.log",
       "**/node_modules/**",
       "README.md",
-      "docs/**"
+      "docs/**",
+      "scripts/**"
     ],
     "rewrites": [
       {

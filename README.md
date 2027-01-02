@@ -58,7 +58,9 @@ sabor-criollo/
 ├── index.html                  # Shell principal da PWA (views, modais, drawer e snackbar)
 ├── manifest.webmanifest        # Configuração instalável da PWA
 ├── sw.js                       # Service Worker (network-first p/ código, cache-first p/ mídia)
-├── firebase.json               # Configuração de deploy no Firebase Hosting (ignora .git e docs)
+├── firebase.json               # Configuração de deploy no Firebase Hosting (ignora .git, docs e scripts)
+├── scripts/
+│   └── verify-pwa.mjs          # Suíte de verificação (node scripts/verify-pwa.mjs) usada no CI
 ├── .gitignore                  # Exclusão de segredos, logs, build e arquivos locais
 ├── README.md                   # Documentação principal
 ├── css/

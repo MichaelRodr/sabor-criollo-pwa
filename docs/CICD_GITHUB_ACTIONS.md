@@ -6,8 +6,8 @@ Este repositório inclui automação completa de **CI/CD** via **GitHub Actions*
 
 | Workflow | Gatilho | O que executa |
 |---|---|---|
-| `.github/workflows/firebase-hosting-merge.yml` | `push` na branch `main` (ou manual via `workflow_dispatch`) | Valida sintaxe JS, JSONs, arquivos obrigatórios da PWA e ausência de segredos; injeta `FIREBASE_WEB_CONFIG_JSON` (se configurado); publica no canal **`live`** (`https://caribean-coffe.web.app`). |
-| `.github/workflows/firebase-hosting-pull-request.yml` | `pull_request` para `main` | Roda as mesmas validações de CI e, para PRs do próprio repositório, publica um **canal de preview temporário** no Firebase Hosting com o link comentado no PR. |
+| `.github/workflows/firebase-hosting-merge.yml` | `push` na branch `main` (ou manual via `workflow_dispatch`) | Valida sintaxe JS, JSONs, arquivos obrigatórios da PWA, roda a suíte `scripts/verify-pwa.mjs` e checa ausência de segredos; injeta `FIREBASE_WEB_CONFIG_JSON` (se configurado); publica no canal **`live`** (`https://caribean-coffe.web.app`). |
+| `.github/workflows/firebase-hosting-pull-request.yml` | `pull_request` para `main` | Roda as mesmas validações de CI (incluindo `scripts/verify-pwa.mjs`) e, para PRs do próprio repositório, publica um **canal de preview temporário** no Firebase Hosting com o link comentado no PR. |
 
 ---
 
@@ -42,6 +42,34 @@ Durante o deploy, o pipeline injeta automaticamente essa configuração antes de
 
 ---
 
+## Suíte de verificação (`scripts/verify-pwa.mjs`)
+
+Script Node.js **sem dependências** executado em CI (PR e `main`) e localmente com:
+
+```bash
+node scripts/verify-pwa.mjs
+```
+
+Falha (exit code `1`) se detectar:
+
+- **Paridade i18n**: chaves ausentes ou vazias entre `pt` / `es` / `en` em `TRANSLATIONS`, `AUTH_TRANSLATIONS` e `STOCK_TRANSLATIONS`, ou chaves `data-i18n*` usadas em `index.html` sem tradução.
+- **Service Worker**: `CACHE_NAME` fora do padrão `sabor-criollo-vN`, itens de `CORE_ASSETS` inexistentes/duplicados ou scripts de `index.html` fora do precache.
+- **Sanitização**: regressões em `escapeHtml()` e `sanitizeImageUrl()` (`javascript:`, `http:`, SVG data URL, path traversal, etc.).
+- **Limite de estoque no carrinho**: simulação da lógica de `getProductCartQty` / `addToCart` / `updateCartItemQty` de `js/app.js` (clamp por variação, bloqueio no stepper e `stockQty = 0`).
+- **Hosting/manifest**: `firebase.json` sem `.git/**`, `*.log`, `docs/**`, `scripts/**` no `ignore` ou sem cabeçalhos de segurança (CSP, HSTS, nosniff, referrer); manifest inválido ou ícones ausentes.
+
+> `scripts/**` é ignorado pelo Firebase Hosting, portanto o script não é publicado.
+
+## Versões das actions
+
+| Action | Versão | Runtime |
+|---|---|---|
+| `actions/checkout` | `@v7` | `node24` |
+| `actions/setup-node` | `@v7` | `node24` |
+| `FirebaseExtended/action-hosting-deploy` | `@v0` | `node24` |
+
+As versões estão fixadas por **tag major** (sem SHA pinning). Fixar por SHA é opcional e está registrado em `SEC-01`.
+
 ## Como testar o pipeline
 
 1. Após criar `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE`, vá em **Actions → CI/CD — Validate & Deploy to Firebase Hosting (Live) → Run workflow**.
@@ -54,5 +82,5 @@ Durante o deploy, o pipeline injeta automaticamente essa configuração antes de
 - **Verificação contra vazamento de segredos**: interrompe o workflow se detectar padrões de chave privada, GitHub token ou CI token `1//...`.
 - **Proteção para PRs de forks**: `preview_deploy` só roda quando o PR vem do próprio repositório.
 - **Permissões mínimas**: `contents: read` no workflow de produção; `checks: write` e `pull-requests: write` no workflow de PR (necessárias para o comentário/status de preview).
-- **Preview condicional**: se `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` ainda não estiver cadastrado no GitHub, o workflow de PR conclui apenas a validação sem publicar canal de preview (enquanto o workflow de `main` falha explicitamente até o secret ser criado).
-- **`.git/`, logs e docs ignorados**: `firebase.json` ignora `.git`, dotfiles, `firebase-debug.log`, `*.log`, `README.md` e `docs/**`, garantindo que apenas os arquivos públicos da PWA sejam publicados.
+- **Preview condicional**: se `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` ainda não estiver cadastrado no GitHub, o workflow de PR conclui apenas a validação, emite um **aviso explícito** (`::warning::` + resumo no *Job Summary*) e não publica canal de preview (enquanto o workflow de `main` falha explicitamente até o secret ser criado).
+- **`.git/`, logs e docs ignorados**: `firebase.json` ignora `.git`, dotfiles, `firebase-debug.log`, `*.log`, `README.md`, `docs/**` e `scripts/**`, garantindo que apenas os arquivos públicos da PWA sejam publicados.
