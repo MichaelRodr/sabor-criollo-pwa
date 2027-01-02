@@ -130,7 +130,7 @@ O sistema reconhece três perfis operacionais:
 | **RNF-01** | **Responsividade** | Layout fluido mobile-first (testado de `390×844` até `1280×712+`), sem overflow horizontal. Breakpoints principais: `540px`, `560px`, `600px`, `640px`, `680px`, `720px`, `768px`, `820px`, `860px`, `900px`, `920px`, `1000px`, `1020px`. |
 | **RNF-02** | **Usabilidade e Design** | Componentes inspirados em **Google Material Design 3** (elevação tonal, bordas arredondadas `16–28px`, pílulas, chips de filtro, snackbar, side sheet/bottom sheet). |
 | **RNF-03** | **Desempenho e Offline** | Assets otimizados (`~100–250 KB` por foto), zero bundle/framework pesado e Service Worker (`sabor-criollo-v12`) com bypass de requisições cross-origin, **network-first** para código (`html/js/css/webmanifest`) e **cache-first** para mídia (`jpg/png/svg`). |
-| **RNF-04** | **Segurança** | Escape de conteúdo dinâmico (`escapeHtml()`) e validação de URLs de imagem (`sanitizeImageUrl()`) via `js/sanitize.js` contra XSS (exceção estática: `data-i18n-html` em `index.html` apenas para `heroTitle` do dicionário interno); 7 cabeçalhos HTTP globais incluindo `Content-Security-Policy` em `firebase.json`; senhas locais com hash `SHA-256` (Web Crypto API, salt fixo de MVP `sc_mvp_salt` e fallback 32-bit se `crypto.subtle` estiver indisponível); nenhum segredo/token versionado no Git; `.git/`, `.github/`, `.firebaserc`, `*.log`, `firebase-debug.log`, `README.md` e `docs/**` ignorados no Firebase Hosting. |
+| **RNF-04** | **Segurança** | Escape de conteúdo dinâmico (`escapeHtml()`) e validação de URLs de imagem (`sanitizeImageUrl()`) via `js/sanitize.js` contra XSS (exceção estática: `data-i18n-html` em `index.html` apenas para `heroTitle` do dicionário interno); 7 cabeçalhos HTTP globais incluindo `Content-Security-Policy` em `firebase.json`; senhas locais com hash `SHA-256` (Web Crypto API, salt fixo de MVP `sc_mvp_salt` e fallback 32-bit se `crypto.subtle` estiver indisponível); nenhum segredo/token versionado no Git; `.git/`, `.github/`, `.firebaserc`, `*.log`, `firebase-debug.log`, `README.md`, `docs/**` e `scripts/**` ignorados no Firebase Hosting. |
 | **RNF-05** | **Acessibilidade** | Contraste WCAG adequado (textos escuros/berry `#B8424A` e verde `#236B4B` sobre fundos pastéis claros), navegação por teclado (`Enter`/`Space` nos cards, `Escape` nos modais), foco visível e atributos `role`/`aria-*`. |
 | **RNF-06** | **Manutenibilidade** | Arquitetura modular em ES Modules nativos separando dados, traduções, estilização e controladores de UI, sem etapa de transpilação. |
 | **RNF-07** | **Compatibilidade** | Suporte aos navegadores modernos (Chrome, Edge, Safari, Firefox mobile e desktop) com suporte a `ES Modules`, `localStorage`, `Service Worker` e `Intl.NumberFormat`. |
@@ -285,6 +285,8 @@ sabor-criollo/
 ├── .github/workflows/
 │   ├── firebase-hosting-merge.yml    # CI/CD: valida e publica live na main
 │   └── firebase-hosting-pull-request.yml # CI: valida PR e publica preview channel
+├── scripts/
+│   └── verify-pwa.mjs                # Suíte de verificação sem dependências (i18n, SW, XSS, estoque)
 ├── css/
 │   ├── styles.css                    # Design system Material Design 3
 │   └── auth-admin.css                # Auth, perfil, dashboard e estoque
@@ -327,8 +329,10 @@ sabor-criollo/
   - `**/*.@(jpg|jpeg|png|svg|webp)` → `Cache-Control: public, max-age=604800`
 
 ### 10.2 GitHub Actions (CI/CD)
-- **`firebase-hosting-merge.yml`** (gatilho: `push` em `main` / `workflow_dispatch`): valida sintaxe JS, valida JSONs/arquivos obrigatórios, checa ausência de segredos, injeta `FIREBASE_WEB_CONFIG_JSON` (se definido) e publica no canal `live`.
-- **`firebase-hosting-pull-request.yml`** (gatilho: `pull_request` em `main`): executa as mesmas validações e cria canal de preview temporário (somente para PRs do próprio repositório, se o secret estiver configurado).
+- **`firebase-hosting-merge.yml`** (gatilho: `push` em `main` / `workflow_dispatch`): valida sintaxe JS, valida JSONs/arquivos obrigatórios, roda `node scripts/verify-pwa.mjs`, checa ausência de segredos, injeta `FIREBASE_WEB_CONFIG_JSON` (se definido) e publica no canal `live`.
+- **`firebase-hosting-pull-request.yml`** (gatilho: `pull_request` em `main`): executa as mesmas validações e cria canal de preview temporário (somente para PRs do próprio repositório, se o secret estiver configurado; caso contrário emite `::warning::` explícito).
+- **Suíte `scripts/verify-pwa.mjs`:** paridade de chaves i18n `pt/es/en`, existência dos `CORE_ASSETS` do `sw.js`, testes de `escapeHtml`/`sanitizeImageUrl`, matemática do limite de estoque no carrinho e higiene de `firebase.json`/manifest.
+- **Versões das actions:** `actions/checkout@v7` e `actions/setup-node@v7` (runtime `node24`, sem aviso de depreciação do Node.js 20) e `FirebaseExtended/action-hosting-deploy@v0`.
 - **Secrets necessários no GitHub:**
   - `FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE` (obrigatório — JSON de Service Account com papel *Firebase Hosting Admin*).
   - `FIREBASE_WEB_CONFIG_JSON` (opcional — ativa Google Sign-In real sem versionar a config no repo público).

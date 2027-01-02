@@ -21,17 +21,17 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       - name: Validate JavaScript syntax
         run: |
           node --check sw.js
-          for f in js/*.js; do
+          for f in js/*.js scripts/*.mjs; do
             echo "Checking $f"
             node --check "$f"
           done
@@ -47,6 +47,9 @@ jobs:
             JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
             console.log('PWA files and JSON configs OK');
           "
+
+      - name: Run PWA verification suite
+        run: node scripts/verify-pwa.mjs
 
       - name: Secret hygiene check
         run: |
@@ -65,7 +68,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Inject Firebase Web SDK config (if secret is configured)
         env:
@@ -93,6 +96,18 @@ jobs:
         env:
           HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE != '' }}
         run: echo "has_sa=$HAS_SA" >> "$GITHUB_OUTPUT"
+
+      - name: Warn when preview deploy is skipped
+        if: steps.check_sa.outputs.has_sa != 'true'
+        run: |
+          echo "::warning title=Preview deploy skipped::Secret FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE is not configured, so no Firebase preview channel was created. See docs/CICD_GITHUB_ACTIONS.md."
+          {
+            echo "### ⚠️ Preview deploy skipped"
+            echo ""
+            echo "The repository secret \`FIREBASE_SERVICE_ACCOUNT_CARIBEAN_COFFE\` is not configured."
+            echo "Validation passed, but no Firebase Hosting preview channel was created."
+            echo "See \`docs/CICD_GITHUB_ACTIONS.md\` for setup instructions."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Deploy to Firebase Hosting (preview)
         if: steps.check_sa.outputs.has_sa == 'true'
